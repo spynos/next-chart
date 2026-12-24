@@ -1,59 +1,80 @@
-# NextChart — 오픈소스 한의원 전자차트
+# NextChart — 서식 기반 진료기록 작성 도우미
 
-[![Release](https://img.shields.io/github/v/release/spynos/next-chart?label=release)](https://github.com/spynos/next-chart/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/spynos/next-chart/total?label=downloads)](https://github.com/spynos/next-chart/releases)
+[![CI](https://github.com/spynos/next-chart/actions/workflows/ci.yml/badge.svg)](https://github.com/spynos/next-chart/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/spynos/next-chart)](LICENSE)
 
-**누구나 자유롭게 소스코드를 활용할 수 있는** 오픈소스 한의원 전자차트(EMR)입니다.
-Windows / macOS 데스크톱 앱(Tauri + React)으로 동작하며, 환자 데이터는 외부로 전송하지 않고
-**완전 로컬**로 보관됩니다.
+NextChart는 **진료기록 작성을 돕는 웹 도구**입니다.
+미리 정해둔 서식에 따라 입력하면, 어떤 전자차트의 진료메모란에도 붙여넣을 수 있는 **최소 서식 텍스트**로 정리해 줍니다.
 
-> 공식 진료기록부는 **출력·자필서명한 종이**이며, 본 앱과 로컬 DB는 작성을 돕는 **보조 사본**입니다.
+> NextChart는 진료기록을 **저장·관리하지 않습니다.**
+> 진료기록의 보관·관리는 의료기관에서 원래 사용하던 전자차트에서 합니다.
+
+## 사용 방법
+
+1. **서식 선택** — 기본 제공 서식 또는 직접 만든 서식을 고릅니다.
+2. **항목 입력** — 서식에 따라 입력합니다. 조건부 항목 표시와 자동 계산(BMI, 만 나이 등)을 지원합니다.
+3. **내보내기** — 텍스트를 복사해 전자차트 메모란에 붙여넣거나, 파일(`.txt` / `.csv` / `.json`)로 저장합니다.
+
+설치와 로그인 없이 브라우저에서 바로 사용합니다.
 
 ## 주요 특징
 
-- 🏥 **한의원 전자차트** — 초진/경과기록/치료결과 서식, 부부(배우자) 차트 연결, 보험한약 처방 데이터 내장
-- 🔓 **오픈소스** — 누구나 자유롭게 소스코드를 활용·수정·배포할 수 있습니다
-- 💻 **Windows · macOS 지원** — 시스템 웹뷰 기반 네이티브 데스크톱 앱
-- 🔒 **완전 로컬 · 외부 전송 없음** — AES-256-GCM at-rest 암호화, 감사로그 해시체인
-- 🔄 **사용자 확인형 자동 업데이트** — GitHub Releases 기반(무음 아님)
+- **기록을 저장하지 않음** — 입력 내용은 브라우저 메모리에만 있으며, 서버로 전송하거나 브라우저에 저장하지 않습니다. 창을 닫거나 새로고침하면 사라집니다.
+- **어떤 차트와도 호환** — 특수 서식 없이 구획(`■`)과 항목(`- 이름: 값`)만 있는 평문으로 출력합니다. 내보내기 전에 직접 고쳐 쓸 수 있습니다.
+- **서식을 직접 만들고 공유** — 서식 편집기에서 목적에 맞는 서식을 만들고, **파일(JSON)** 이나 **공유 링크**로 주고받습니다. 공유 링크는 서식 자체를 URL에 담으므로 서버가 필요 없습니다.
+- **연구용 자료 수집** — 항목 코드(예: `R01`)를 붙일 수 있고, 한 건의 기록을 머리글+값 한 줄의 CSV로 저장할 수 있습니다.
 
-## 계획 중인 기능 (아직 미구현)
+직접 만든 **서식**은 사용 중인 브라우저(localStorage)에만 보관됩니다. 다른 기기에서 쓰려면 파일이나 링크로 옮기세요.
 
-- 🧾 **심평원 보험청구** — 보험청구 에이전트 연동(Windows 전용 예정)
-- ✍️ **전자서명** — 현재는 출력 관리형(종이 진본 원칙). 전자서명 도입은 추후 인증·법률 검토 후
+## 기본 제공 서식 — 난임 한의진료
 
-## 다운로드
+「난임치료 연구용 최소 수집항목 정의서」를 바탕으로 한 서식 3종입니다.
 
-> `main` 브랜치가 업데이트되면 CI가 자동으로 버전을 올려 빌드·릴리스를 게시합니다.
-> 첫 릴리스가 게시되면 아래 링크가 활성화됩니다.
+| 서식 | 작성 시점 | 내용 |
+| --- | --- | --- |
+| 난임 한의진료 · 초진 | 초진일 1회 | 등록, 기초정보, 부인과 검사, 사전 혈액검사, 난임 관련 정보 (R01~R24) |
+| 난임 한의진료 · 치료(매 방문) | 치료마다 | 치료 유형별 내역, 치료 이행도, 의과 시술 병행, 이상반응 (R25~R29, AE1~AE3) |
+| 난임 한의진료 · 추적검사 | 치료 종료 2주 후 | 추적상태, 임신 여부·결과, 혈액검사, 이상반응 (R30~R34, AE1~AE3) |
 
-**[➡️ 모든 버전·파일 보기 (Releases)](https://github.com/spynos/next-chart/releases/latest)**
+- 자동 계산: 치료 시작 시 연령(R07), BMI(R10), 난임 유형(R22, 산과력 기준 원발성/속발성), 치료 이행도(복용팩수 ÷ 조제팩수)
+- 정의서에서 이상반응 항목 코드가 치료 항목(R27~R29)과 겹쳐, 이상반응은 `AE1`~`AE3`으로 구분했습니다.
+- 기본 서식은 **복제해서 수정**할 수 있습니다.
 
-| 플랫폼 | 바로 다운로드 |
-| --- | --- |
-| 🪟 Windows (x64) | [설치 파일 (.exe)](https://github.com/spynos/next-chart/releases/latest/download/NextChart-windows-x64-setup.exe) · [.msi](https://github.com/spynos/next-chart/releases/latest/download/NextChart-windows-x64.msi) |
-| 🍎 macOS (Apple Silicon) | [.dmg](https://github.com/spynos/next-chart/releases/latest/download/NextChart-macos-aarch64.dmg) |
+출력 예:
 
-> 위 직접 다운로드 링크는 항상 최신 정식 릴리스를 가리킵니다(draft/pre-release 제외).
+```text
+[난임 한의진료 · 초진]
 
-설치 후 첫 실행 시 **기관명 + 관리자(의료인) 계정**을 생성합니다.
-이 비밀번호가 데이터 암호화 키를 보호하므로 분실 시 복구할 수 없습니다.
+■ 기초정보
+- 치료 시작 시 연령: 36 세
+- 키: 160 cm
+- 체중: 55 kg
+- BMI: 21.5 kg/m²
+- 현재복용약물: 있음 (약물: 엽산)
 
-> 코드서명 전이라 설치 시 Windows SmartScreen / macOS Gatekeeper 경고가 표시될 수 있습니다.
+■ 난임 관련 정보
+- 산과력: 만삭임신 0, 조산 0, 유산 1, 생존자녀수 0
+- 난임 유형: 속발성
+```
 
 ## 개발
 
-소스에서 직접 빌드하거나 기여하려면 [app/README.md](app/README.md)를 참고하세요.
+정적 웹앱(Vite + React + TypeScript)이며 서버·DB가 없습니다. 자세한 구조는 [app/README.md](app/README.md)를 참고하세요.
 
 ```bash
 cd app
 npm install
-npm run dev          # 브라우저 프리뷰 (http://127.0.0.1:5173)
-npm run tauri:dev    # 데스크톱 앱 (Rust 툴체인 필요)
-npm run tauri:build  # 배포 패키지 빌드
+npm run dev      # http://127.0.0.1:5173
+npm test         # 단위 테스트
+npm run build    # app/dist 에 정적 파일 생성
 ```
+
+## 배포
+
+[Vercel](https://vercel.com)로 배포합니다. 저장소 루트의 `vercel.json`이 `app/`을 빌드해 `app/dist`를 게시하도록 설정되어 있으므로, Vercel에서 이 저장소를 가져오기만 하면 됩니다. 빌드 결과는 정적 파일이라 다른 정적 호스팅에도 그대로 올릴 수 있습니다.
+
+> 이전의 설치형(Windows/macOS 데스크톱) 버전은 `v0.1.4`까지이며 더 이상 개발하지 않습니다.
 
 ## 라이선스
 
-오픈소스 — 누구나 자유롭게 활용할 수 있습니다. (라이선스 파일은 [LICENSE](LICENSE) 참고)
+[MIT](LICENSE)

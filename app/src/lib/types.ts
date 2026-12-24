@@ -1,104 +1,83 @@
-// 도메인 타입 (계획서 §5.2 데이터 모델)
+// 서식(Template) 스키마 — 서식은 순수 데이터(JSON)이며 파일·링크로 공유할 수 있다.
 
-export type Role = 'admin' | 'doctor' | 'staff'
+export const SCHEMA_VERSION = 1
 
-export interface User {
-  id: string
-  username: string
-  displayName: string
-  role: Role
-  license?: string // 면허번호(의료인)
-  wrappedDek: import('./crypto').WrappedDek
-  createdAt: string
-  disabledAt?: string // 퇴직자 계정 말소 (§6.5)
+export type FieldKind =
+  | 'text'
+  | 'textarea'
+  | 'number'
+  | 'date'
+  | 'radio' // 단일 선택
+  | 'checks' // 복수 선택
+  | 'group' // 여러 하위 입력칸을 한 항목으로 묶음 (예: 산과력, 혈액검사)
+  | 'computed' // 다른 항목으로부터 자동 계산
+
+export type FieldWidth = 'full' | 'half' | 'third'
+
+/** 표시 조건: 다른 항목의 값이 in에 포함되거나(notIn에 포함되지 않을 때) 표시 */
+export interface Condition {
+  field: string
+  in?: string[]
+  notIn?: string[]
 }
 
-export type Sex = 'female' | 'male'
-
-/** 환자 인적사항. 민감/고유식별 필드 포함 → 레코드 전체 암호화 저장. */
-export interface Patient {
+export interface SubField {
   id: string
-  chartNo: string // 등록번호(전산관리번호) — 주민번호 대체 식별 가능
-  name: string
-  sex: Sex
-  birthDate: string // YYYY-MM-DD
-  rrn?: string // 주민등록번호(고유식별정보, 선택)
-  phone?: string
-  address?: string
-  job?: string
-  firstVisitDate?: string
-  spouseId?: string // 배우자(부부) 연결
-  createdAt: string
-  updatedAt: string
+  label: string
+  kind: 'text' | 'number' | 'date'
+  unit?: string
 }
 
-export type ChartType =
-  | 'initial_female'
-  | 'initial_male'
-  | 'cycle_female'
-  | 'cycle_male'
-  | 'result_female'
+export type ComputeFn = 'bmi' | 'age' | 'percent' | 'parity'
 
-/** 진료기록(차트). data는 폼 스키마 필드 id → 값. */
-export interface Chart {
+/** 자동 계산. args는 항목 id 또는 "묶음id.하위id" */
+export interface Compute {
+  fn: ComputeFn
+  args: string[]
+}
+
+export interface Field {
   id: string
-  patientId: string
-  type: ChartType
-  cycle?: number // 주기 경과기록지 1~4
+  code?: string // 예: R01 (연구용 항목 코드)
+  label: string
+  kind: FieldKind
+  options?: string[]
+  unit?: string
+  placeholder?: string
+  note?: string
+  width?: FieldWidth
+  /** 이 선택지가 선택되면 상세 입력칸을 함께 표시 (예: '있음', '기타') */
+  detailOn?: string[]
+  detailLabel?: string
+  showIf?: Condition
+  subfields?: SubField[]
+  compute?: Compute
+  /** text: 무작위 번호 생성 버튼 표시 */
+  autoId?: boolean
+  /** date: 오늘 날짜를 기본값으로 */
+  defaultToday?: boolean
+}
+
+export interface Section {
+  id: string
   title: string
-  data: Record<string, unknown>
-  authorId: string // 작성 의료인
-  authorName: string
-  createdAt: string
-  updatedAt: string
-  status: 'draft' | 'printed' | 'amended'
+  note?: string
+  showIf?: Condition
+  fields: Field[]
 }
 
-export type OutputType = 'pdf' | 'print'
-
-/** 출력본 스냅샷 (AR-03). 출력 시점의 종이 진본 ↔ DB 상태 대응. */
-export interface Printout {
+export interface Template {
+  schema: number
   id: string
-  chartId: string
-  patientId: string
-  chartType: ChartType
-  snapshot: Record<string, unknown> // 출력 시점 데이터 동결본
-  docHash: string // 문서 SHA-256
-  outputType: OutputType // PDF 저장 / 즉시 출력(프린터)
-  printedBy: string
-  printedByName: string
-  printedAt: string
-  amendmentOf?: string // 정정본인 경우 원본 printout id (AR-04)
+  name: string
+  category?: string
+  description?: string
+  author?: string
+  updatedAt?: string
+  sections: Section[]
 }
 
-export type AuditAction =
-  | 'login'
-  | 'logout'
-  | 'login_failed'
-  | 'patient_create'
-  | 'patient_update'
-  | 'patient_view'
-  | 'chart_create'
-  | 'chart_update'
-  | 'chart_view'
-  | 'print'
-  | 'amend'
-  | 'user_create'
-  | 'user_disable'
-  | 'backup_export'
-  | 'audit_export'
-  | 'restore'
+export type Value = string | string[] | Record<string, string>
+export type Values = Record<string, Value | undefined>
 
-/** 감사로그 (NFR-04). append-only + 해시체인. */
-export interface AuditEntry {
-  seq: number
-  action: AuditAction
-  actorId: string
-  actorName: string
-  targetType?: string
-  targetId?: string
-  detail?: string
-  at: string
-  prevHash: string
-  hash: string
-}
+export const detailKey = (fieldId: string) => `${fieldId}__detail`
